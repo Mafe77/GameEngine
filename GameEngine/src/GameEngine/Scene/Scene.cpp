@@ -7,6 +7,7 @@
 
 #include "GameEngine/Renderer/Renderer2D.h"
 #include "GameEngine/Scripting/ScriptEngine.h"
+#include "GameEngine/Physics/Physics2D.h"
 
 #include <glm/glm.hpp>
 
@@ -19,19 +20,6 @@
 
 namespace GameEngine
 {
-	static b2BodyType RigidbodyTypeToBoxBody(Rigidbody2DComponent::BodyType bodyType)
-	{
-		switch (bodyType)
-		{
-		case Rigidbody2DComponent::BodyType::Static:    return b2_staticBody;
-		case Rigidbody2DComponent::BodyType::Dynamic:   return b2_dynamicBody;
-		case Rigidbody2DComponent::BodyType::Kinematic: return b2_kinematicBody;
-		}
-
-		GE_CORE_ASSERT(false, "Unknown body type.");
-		return b2_staticBody;
-	}
-
 	Scene::Scene()
 	{
 	}
@@ -127,8 +115,8 @@ namespace GameEngine
 	{
 		auto& tag = entity.GetComponent<TagComponent>().Tag;
 		GE_CORE_INFO("Destroying entity: {0}", tag.c_str());
-		m_Registry.destroy(entity);
 		m_EntityMap.erase(entity.GetUUID());
+		m_Registry.destroy(entity);
 	}
 
 	void Scene::OnRuntimeStart()
@@ -296,10 +284,13 @@ namespace GameEngine
 		}
 	}
 
-	void Scene::DuplicateEntity(Entity entity)
+	Entity Scene::DuplicateEntity(Entity entity)
 	{
+		std::string name = entity.GetName();
 		Entity newEntity = CreateEntity(entity.GetName());
 		CopyComponentIfExists(AllComponents{}, newEntity, entity);
+
+		return newEntity;
 	}
 
 	Entity Scene::GetPrimaryCameraEntity()
@@ -353,7 +344,7 @@ namespace GameEngine
 				Entity entity{ e, this };
 
 				b2BodyDef bodyDef;
-				bodyDef.type = RigidbodyTypeToBoxBody(rb2d.Type);
+				bodyDef.type = Utils::Rigidbody2DTypeToBox2DBody(rb2d.Type);
 				bodyDef.position.Set(transform.Translation.x, transform.Translation.y);
 				bodyDef.angle = transform.Rotation.z;
 

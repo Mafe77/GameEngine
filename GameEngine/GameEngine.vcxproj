@@ -178,6 +178,7 @@
     <ClInclude Include="src\GameEngine\Events\MouseEvent.h" />
     <ClInclude Include="src\GameEngine\ImGui\ImGuiLayer.h" />
     <ClInclude Include="src\GameEngine\Math\Math.h" />
+    <ClInclude Include="src\GameEngine\Physics\Physics2D.h" />
     <ClInclude Include="src\GameEngine\Renderer\Buffer.h" />
     <ClInclude Include="src\GameEngine\Renderer\Camera.h" />
     <ClInclude Include="src\GameEngine\Renderer\EditorCamera.h" />

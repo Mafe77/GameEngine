@@ -64,7 +64,7 @@ namespace GameEngine {
 
 	}
 
-	void SceneHierarchyPanel::SetSelectedEntity(Entity& entity)
+	void SceneHierarchyPanel::SetSelectedEntity(Entity entity)
 	{
 		m_SelectionContext = entity;
 	}

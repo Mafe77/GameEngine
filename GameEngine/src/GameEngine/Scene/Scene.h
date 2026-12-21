@@ -40,7 +40,7 @@ namespace GameEngine
 		Entity FindEntityByName(std::string_view name);
 		Entity GetEntityByUUID(UUID uuid);
 
-		void DuplicateEntity(Entity entity);
+		Entity DuplicateEntity(Entity entity);
 
 		Entity GetPrimaryCameraEntity();
 

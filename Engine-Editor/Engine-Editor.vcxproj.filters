@@ -20,4 +20,7 @@
     <None Include="SandboxProject\Assets\Scripts\Source\Camera.cs" />
     <None Include="SandboxProject\Assets\Scripts\Source\Player.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\Users\fefep\Desktop\minigb.png" />
+  </ItemGroup>
 </Project>
