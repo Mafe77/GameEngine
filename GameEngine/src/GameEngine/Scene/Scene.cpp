@@ -184,6 +184,27 @@ namespace GameEngine
 				});
 		}
 
+		// update tilemap
+		m_Registry.view<TransformComponent, TilemapComponent>().each([](auto entity, auto& transform, auto& map)
+			{
+				if (!map.Palette) return;
+
+
+				for (auto& [key, id] : map.Tiles)
+				{
+					int x = (int32_t)(key >> 32), y = (int32_t)(uint32_t)key;
+					glm::vec2 uv[4];
+					map.Palette->GetUVs(id, uv);
+
+					glm::mat4 model = transform.GetTransform()
+						* glm::translate(glm::mat4(1.0f), glm::vec3((glm::vec2(x, y) + 0.5f) * map.CellSize, 0.0f))
+						* glm::scale(glm::mat4(1.0f), glm::vec3(map.CellSize, map.CellSize, 1.0f));
+
+					Renderer2D::DrawQuad(model, map.Palette->Atlas, uv, glm::vec4(1.0f), (int)entity);
+				}
+
+			});
+
 		// Physics
 		{
 			const int32_t velocityIterations = 6;
@@ -407,6 +428,26 @@ namespace GameEngine
 				Renderer2D::DrawCircle(transform.GetTransform(), circle.Color, circle.Thickness, circle.Fade, (int)entity);
 			});
 
+		m_Registry.view<TransformComponent, TilemapComponent>().each([](auto entity, auto& transform, auto& map)
+			{
+				if (!map.Palette) return;
+
+
+				for (auto& [key, id] : map.Tiles)
+				{
+					int x = (int32_t)(key >> 32), y = (int32_t)(uint32_t)key;
+					glm::vec2 uv[4];
+					map.Palette->GetUVs(id, uv);
+
+					glm::mat4 model = transform.GetTransform()
+						* glm::translate(glm::mat4(1.0f), glm::vec3((glm::vec2(x, y) + 0.5f) * map.CellSize, 0.0f))
+						* glm::scale(glm::mat4(1.0f), glm::vec3(map.CellSize, map.CellSize, 1.0f));
+
+					Renderer2D::DrawQuad(model, map.Palette->Atlas, uv, glm::vec4(1.0f), (int)entity);
+				}
+
+			});
+
 		Renderer2D::EndScene();
 	}
 
@@ -425,6 +466,11 @@ namespace GameEngine
 	{
 		if (m_ViewportWidth > 0 && m_ViewportHeight > 0)
 			component.Camera.SetViewportSize(m_ViewportWidth, m_ViewportHeight);
+	}
+
+	template<>
+	void Scene::OnComponentAdded<TilemapComponent>(Entity entity, TilemapComponent& component)
+	{
 	}
 
 	template<>

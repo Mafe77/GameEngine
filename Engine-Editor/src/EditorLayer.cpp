@@ -4,6 +4,8 @@
 #include "GameEngine/Utils/PlatformUtils.h"
 #include "GameEngine/Math/Math.h"
 
+#include "GameEngine/Scene/Components.h"
+
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -125,6 +127,8 @@ namespace GameEngine
 		OnOverlayRender();
 
 		m_Framebuffer->Unbind();
+
+		PaintTiles();
 	}
 
 	void EditorLayer::OnImGuiRender()
@@ -214,6 +218,7 @@ namespace GameEngine
 
 		m_SceneHierarchyPanel.OnImGuiRender();
 		m_ContentBrowserPanel.OnImGuiRender();
+		UI_TilePalette();
 
 
 		// --------- STATS -------------------
@@ -233,6 +238,7 @@ namespace GameEngine
 		ImGui::Text("Quads: %d", stats.QuadCount);
 		ImGui::Text("Vertices: %d", stats.GetTotalVertexCount());
 		ImGui::Text("Indices: %d", stats.GetTotalIndexCount());
+		ImGui::Text("Selected Tile: %d",m_SelectedTile);
 
 		ImGui::End();
 
@@ -375,6 +381,76 @@ namespace GameEngine
 		ImGui::End();
 	}
 
+	void EditorLayer::UI_TilePalette()
+	{
+		ImGui::Begin("Tile Palette");
+
+		ImGui::Checkbox("Paint Mode", &m_PaintMode);
+
+		Entity selected = m_SceneHierarchyPanel.GetSelectedEntity();
+		if (!selected || !selected.HasComponent<TilemapComponent>()
+			|| !selected.GetComponent<TilemapComponent>().Palette)
+		{
+			ImGui::Text("Select an entity with a tilemap and tileset");
+			ImGui::End();
+			return;
+		}
+
+		Tileset& set = *selected.GetComponent<TilemapComponent>().Palette;
+
+		for (int id = 0; id < set.Count(); id++)
+		{
+			glm::vec2 uv[4];
+			set.GetUVs(id, uv);
+
+			ImGui::PushID(id);
+			if (ImGui::ImageButton("tile", (ImTextureID)(uint64_t)set.Atlas->GetRendererID(),
+				{ 32, 32 }, { uv[3].x, uv[3].y }, { uv[1].x, uv[1].y }))
+				m_SelectedTile = id;
+			ImGui::PopID();
+
+			if ((id + 1) % set.Columns() != 0) ImGui::SameLine();
+		}
+
+		ImGui::End();
+	}
+
+	void EditorLayer::PaintTiles()
+	{
+		if (!m_PaintMode || !m_ViewportHovered || m_SceneState != SceneState::Edit
+			|| Input::IsKeyPressed(Key::LeftAlt)) // Alt is for moving the camera
+			return;
+
+		Entity selected = m_SceneHierarchyPanel.GetSelectedEntity();
+		if (!selected || !selected.HasComponent<TilemapComponent>())
+			return;
+
+		auto& map = selected.GetComponent<TilemapComponent>();
+		auto& transform = selected.GetComponent<TransformComponent>();
+
+		auto [mx, my] = ImGui::GetMousePos();
+		glm::vec2 mouse = { mx - m_ViewportBounds[0].x, my - m_ViewportBounds[0].y };
+		glm::vec2 viewportSize = m_ViewportBounds[1] - m_ViewportBounds[0];
+
+		glm::vec2 ndc = { mouse.x / viewportSize.x * 2.0f - 1.0f,
+						  1.0f - mouse.y / viewportSize.y * 2.0f };
+
+		glm::mat4 inv = glm::inverse(m_EditorCamera.GetViewProjection() * transform.GetTransform());
+		glm::vec4 a = inv * glm::vec4(ndc, -1.0f, 1.0f);
+		glm::vec4 b = inv * glm::vec4(ndc, 1.0f, 1.0f);
+		a /= a.w; b /= b.w;
+
+		float t = a.z / (a.z - b.z);
+		glm::vec2 hit = glm::mix(glm::vec2(a), glm::vec2(b), t);
+		glm::ivec2 cell = glm::floor(hit / map.CellSize);
+
+		uint64_t key = TilemapComponent::Key(cell.x, cell.y);
+		if (Input::IsMouseButtonPressed(Mouse::ButtonLeft))
+			map.Tiles[key] = m_SelectedTile;
+		else if (Input::IsMouseButtonPressed(Mouse::ButtonRight))
+			map.Tiles.erase(key);
+	}
+
 	void EditorLayer::OnEvent(Event& e)
 	{
 		m_CameraController.OnEvent(e);
@@ -463,6 +539,9 @@ namespace GameEngine
 
 	bool EditorLayer::OnMouseButtonPressed(MouseButtonPressedEvent& e)
 	{
+		if (m_PaintMode)
+			return false;
+
 		if (e.GetMouseButton() == Mouse::ButtonLeft)
 		{
 			if (m_ViewportHovered && !ImGuizmo::IsOver() && !Input::IsKeyPressed(Key::LeftAlt))
@@ -523,11 +602,35 @@ namespace GameEngine
 		}
 
 		// Draw Selected entity outline
-		if (Entity selectedEntity = m_SceneHierarchyPanel.GetSelectedEntity())
+		if (Entity selected = m_SceneHierarchyPanel.GetSelectedEntity())
 		{
-			TransformComponent transform = selectedEntity.GetComponent<TransformComponent>();
+			glm::mat4 transform = selected.GetComponent<TransformComponent>().GetTransform();
 
-			Renderer2D::DrawRect(transform.GetTransform(), glm::vec4(1.0f, 0.5f, 0.0f, 1.0f));
+			if (selected.HasComponent<TilemapComponent>())
+			{
+				float size = selected.GetComponent<TilemapComponent>().CellSize;
+				const int half = 20; // cells in each direction
+				float extent = half * size;
+				glm::vec4 color(1.0f, 1.0f, 1.0f, 0.2f);
+
+				auto line = [&](glm::vec2 from, glm::vec2 to)
+					{
+						glm::vec3 p0 = transform * glm::vec4(from, 0.001f, 1.0f);
+						glm::vec3 p1 = transform * glm::vec4(to, 0.001f, 1.0f);
+						Renderer2D::DrawLine(p0, p1, color);
+					};
+
+				for (int i = -half; i <= half; i++)
+				{
+					float offset = i * size;
+					line({ offset, -extent }, { offset, extent }); // vertical
+					line({ -extent, offset }, { extent, offset }); // horizontal
+				}
+			}
+			else
+			{
+				Renderer2D::DrawRect(transform, glm::vec4(1.0f, 0.5f, 0.0f, 1.0f));
+			}
 		}
 
 		Renderer2D::EndScene();

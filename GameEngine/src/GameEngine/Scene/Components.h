@@ -52,6 +52,41 @@ namespace GameEngine
 		}
 	};
 
+	struct Tileset
+	{
+		Ref<Texture2D> Atlas;
+		uint32_t TileWidth = 16, TileHeight = 16;
+
+		int Columns() const { return Atlas->GetWidth() / TileWidth; }
+		int Count() const { return Columns() * (Atlas->GetHeight() / TileHeight); }
+
+		void GetUVs(int id, glm::vec2 uv[4]) const
+		{
+			float w = (float)Atlas->GetWidth(), h = (float)Atlas->GetHeight();
+			int col = id % Columns(), row = id / Columns();
+
+			float u0 = (col * TileWidth + 0.5f) / w;
+			float u1 = ((col + 1) * TileWidth - 0.5f) / w;
+			float v0 = 1.0f - ((row + 1) * TileHeight - 0.5f) / h;
+			float v1 = 1.0f - (row * TileHeight + 0.5f) / h;
+
+			uv[0] = { u0, v0 }; uv[1] = { u1, v0 };
+			uv[2] = { u1, v1 }; uv[3] = { u0, v1 };
+		}
+	};
+
+	struct TilemapComponent
+	{
+		Ref<Tileset> Palette;
+		float CellSize = 1.0f;
+		std::unordered_map<uint64_t, int> Tiles;
+
+		static uint64_t Key(int x, int y) { return ((uint64_t)(uint32_t)x << 32) | (uint32_t)y; }
+
+		TilemapComponent() = default;
+		TilemapComponent(const TilemapComponent&) = default;
+	};
+
 	struct SpriteRendererComponent
 	{
 		glm::vec4 Color{ 1.0f, 1.0f, 1.0f, 1.0f };
@@ -163,7 +198,7 @@ namespace GameEngine
 	};
 
 	using AllComponents =
-		ComponentGroup<TransformComponent, SpriteRendererComponent, CircleRendererComponent,
+		ComponentGroup<TransformComponent, TilemapComponent, SpriteRendererComponent, CircleRendererComponent,
 		CameraComponent, ScriptComponent, NativeScriptComponent, Rigidbody2DComponent,
 		BoxCollider2DComponent, CircleCollider2DComponent>;
 }

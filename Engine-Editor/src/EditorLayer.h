@@ -42,6 +42,9 @@ namespace GameEngine
 		void OnDuplicateEntity();
 
 		void UI_Toolbar();
+		void UI_TilePalette();
+
+		void PaintTiles();
 
 	private:
 		OrthographicCameraController m_CameraController;
@@ -77,7 +80,11 @@ namespace GameEngine
 
 		int m_GizmoType = -1;
 
+		int m_SelectedTile = 0;
+
 		bool m_ShowPhysicsColliders = false;
+
+		bool m_PaintMode = false;
 
 		enum class SceneState
 		{
