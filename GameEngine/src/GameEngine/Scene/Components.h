@@ -77,8 +77,8 @@ namespace GameEngine
 
 	struct TilemapComponent
 	{
-		Ref<Tileset> Palette;
 		float CellSize = 1.0f;
+		Ref<Tileset> Palette;
 		std::unordered_map<uint64_t, int> Tiles;
 
 		static uint64_t Key(int x, int y) { return ((uint64_t)(uint32_t)x << 32) | (uint32_t)y; }

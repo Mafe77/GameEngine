@@ -284,6 +284,33 @@ namespace GameEngine
 			out << YAML::EndMap; // script comp
 		}
 
+		if (entity.HasComponent<TilemapComponent>())
+		{
+			out << YAML::Key << "TilemapComponent";
+			out << YAML::BeginMap; // tilemap comp
+
+			auto& tilemapComponent = entity.GetComponent<TilemapComponent>();
+			out << YAML::Key << "CellSize" << YAML::Value << tilemapComponent.CellSize;
+
+			if (tilemapComponent.Palette)
+			{
+				out << YAML::Key << "Atlas" << YAML::Value << tilemapComponent.Palette->Atlas->GetPath();
+				out << YAML::Key << "TileWidth" << YAML::Value << tilemapComponent.Palette->TileWidth;
+				out << YAML::Key << "TileHeight" << YAML::Value << tilemapComponent.Palette->TileHeight;
+			}
+
+
+			out << YAML::Key << "Tiles" << YAML::Value << YAML::BeginSeq;
+			for (const auto& [key, id] : tilemapComponent.Tiles)
+			{
+				int x = (int32_t)(key >> 32), y = (int32_t)(uint32_t)key;
+				out << YAML::Flow << YAML::BeginSeq << x << y << id << YAML::EndSeq;
+			}
+			out << YAML::EndSeq;
+
+			out << YAML::EndMap; // tilemap comp
+		}
+
 		if (entity.HasComponent<SpriteRendererComponent>())
 		{
 			out << YAML::Key << "SpriteRendererComponent";
@@ -510,6 +537,33 @@ namespace GameEngine
 								READ_SCRIPT_FIELD(Entity,	UUID);
 							}
 						}
+					}
+				}
+
+				auto tilemapComponent = entity["TilemapComponent"];
+				if (tilemapComponent)
+				{
+					auto& tlc = deserializedEntity.AddComponent<TilemapComponent>();
+					tlc.CellSize = tilemapComponent["CellSize"].as<float>();
+
+					if (tilemapComponent["Atlas"])
+					{
+						Ref<Texture2D> atlas = Texture2D::Create(tilemapComponent["Atlas"].as<std::string>());
+						if (atlas->IsLoaded())
+						{
+							tlc.Palette = CreateRef<Tileset>();
+							tlc.Palette->Atlas = atlas;
+							tlc.Palette->TileWidth = tilemapComponent["TileWidth"].as<uint32_t>();
+							tlc.Palette->TileHeight = tilemapComponent["TileHeight"].as<uint32_t>();
+						}
+						else
+							GE_WARN("Could not load tileset atlas");
+					}
+
+					for (auto tile : tilemapComponent["Tiles"])
+					{
+						uint64_t key = TilemapComponent::Key(tile[0].as<int>(), tile[1].as<int>());
+						tlc.Tiles[key] = tile[2].as<int>();
 					}
 				}
 
