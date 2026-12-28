@@ -34,8 +34,7 @@ namespace GameEngine
 	{
 		([&]()
 		{
-			auto view = src.view<Component>();
-			view.each([&](auto e, auto& component)
+			src.view<Component>().each([&](auto e, auto& component)
 				{
 					UUID uuid = src.get<IDComponent>(e).ID;
 					GE_CORE_ASSERT(enttMap.find(uuid) != enttMap.end());
@@ -163,8 +162,7 @@ namespace GameEngine
 		// update scripts
 		{			
 			// c# entity onUpdate
-			auto view = m_Registry.view<ScriptComponent>();
-			view.each([&](auto e, auto& script)
+			m_Registry.view<ScriptComponent>().each([&](auto e, auto& script)
 			{
 				Entity entity = { e, this };
 				ScriptEngine::OnUpdateEntity(entity, ts);
@@ -183,6 +181,28 @@ namespace GameEngine
 					nsc.Instance->OnUpdate(ts);
 				});
 		}
+
+		// update animation
+		{
+			m_Registry.view<SpriteAnimationComponent>().each([ts](auto entity, auto& anim)
+				{
+					if (!anim.Playing || anim.FrameTime <= 0.0f || anim.FrameCount <= 0)
+					{
+						anim.Frame = 0; // starting frame
+						anim.Timer = 0.0f;
+						return;
+					}
+
+					anim.Timer += ts;
+					while (anim.Timer >= anim.FrameTime)
+					{
+						anim.Timer -= anim.FrameTime;
+						anim.Frame = (anim.Frame + 1) % anim.FrameCount;
+					}
+
+				});
+		}
+
 
 		// update tilemap
 		m_Registry.view<TransformComponent, TilemapComponent>().each([](auto entity, auto& transform, auto& map)
@@ -251,6 +271,37 @@ namespace GameEngine
 			m_Registry.view<TransformComponent, CircleRendererComponent>().each([](auto entity, auto& transform, auto& circle)
 				{
 					Renderer2D::DrawCircle(transform.GetTransform(), circle.Color, circle.Thickness, circle.Fade, (int)entity);
+				});
+
+			m_Registry.view<TransformComponent, SpriteAnimationComponent>().each([](auto entity, auto& transform, auto& anim)
+				{
+					if (!anim.Sheet)
+						return;
+
+					glm::vec2 uv[4];
+					anim.Sheet->GetUVs(anim.Row* anim.Sheet->Columns() + anim.Frame, uv);
+					Renderer2D::DrawQuad(transform.GetTransform(), anim.Sheet->Atlas, uv, glm::vec4(1.0f), (int)entity);
+				});
+
+			// tilemap
+			m_Registry.view<TransformComponent, TilemapComponent>().each([](auto entity, auto& transform, auto& map)
+				{
+					if (!map.Palette) return;
+
+
+					for (auto& [key, id] : map.Tiles)
+					{
+						int x = (int32_t)(key >> 32), y = (int32_t)(uint32_t)key;
+						glm::vec2 uv[4];
+						map.Palette->GetUVs(id, uv);
+
+						glm::mat4 model = transform.GetTransform()
+							* glm::translate(glm::mat4(1.0f), glm::vec3((glm::vec2(x, y) + 0.5f) * map.CellSize, 0.0f))
+							* glm::scale(glm::mat4(1.0f), glm::vec3(map.CellSize, map.CellSize, 1.0f));
+
+						Renderer2D::DrawQuad(model, map.Palette->Atlas, uv, glm::vec4(1.0f), (int)entity);
+					}
+
 				});
 
 			Renderer2D::EndScene();
@@ -357,7 +408,7 @@ namespace GameEngine
 
 	void Scene::OnPhysics2DStart()
 	{
-		m_PhysicsWorld = new b2World({ 0.0f, -9.8f });
+		m_PhysicsWorld = new b2World({ 0.0f, 0.0f });
 
 		auto view = m_Registry.view<TransformComponent, Rigidbody2DComponent>();
 		view.each([&](auto e, auto& transform, auto& rb2d)
@@ -368,6 +419,7 @@ namespace GameEngine
 				bodyDef.type = Utils::Rigidbody2DTypeToBox2DBody(rb2d.Type);
 				bodyDef.position.Set(transform.Translation.x, transform.Translation.y);
 				bodyDef.angle = transform.Rotation.z;
+				//bodyDef.gravityScale = 0.0f;
 
 				b2Body* body = m_PhysicsWorld->CreateBody(&bodyDef);
 				body->SetFixedRotation(rb2d.FixedRotation);
@@ -428,6 +480,16 @@ namespace GameEngine
 				Renderer2D::DrawCircle(transform.GetTransform(), circle.Color, circle.Thickness, circle.Fade, (int)entity);
 			});
 
+		m_Registry.view<TransformComponent, SpriteAnimationComponent>().each([](auto entity, auto& transform, auto& anim)
+			{
+				if (!anim.Sheet)
+					return;
+
+				glm::vec2 uv[4];
+				anim.Sheet->GetUVs(anim.Row * anim.Sheet->Columns() + anim.Frame, uv);
+				Renderer2D::DrawQuad(transform.GetTransform(), anim.Sheet->Atlas, uv, glm::vec4(1.0f), (int)entity);
+			});
+
 		m_Registry.view<TransformComponent, TilemapComponent>().each([](auto entity, auto& transform, auto& map)
 			{
 				if (!map.Palette) return;
@@ -475,6 +537,11 @@ namespace GameEngine
 
 	template<>
 	void Scene::OnComponentAdded<ScriptComponent>(Entity entity, ScriptComponent& component)
+	{		
+	}
+
+	template<>
+	void Scene::OnComponentAdded<SpriteAnimationComponent>(Entity entity, SpriteAnimationComponent& component)
 	{		
 	}
 

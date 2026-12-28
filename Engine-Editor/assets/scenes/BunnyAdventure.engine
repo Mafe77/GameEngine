@@ -1,0 +1,366 @@
+Scene: Untitled
+Entities:
+  - Entity: 9127780703090505633
+    TagComponent:
+      Tag: camera
+    TransformComponent:
+      Translation: [0, -2.4000001, 12.5]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    CameraComponent:
+      Camera:
+        ProjectionType: 0
+        PerspectiveFOV: 0.785398185
+        PerspectiveNear: 0.00999999978
+        PerspectiveFar: 1000
+        OrthographicSize: 10
+        OrthographicNear: -1
+        OrthographicFar: 1
+      Primary: true
+      FixedAspectRatio: false
+    ScriptComponent:
+      ClassName: Sandbox.Camera
+      ScriptFields:
+        - Name: DistanceFromPlayer
+          Type: Float
+          Data: 5
+  - Entity: 3794324197122188712
+    TagComponent:
+      Tag: borderBottom
+    TransformComponent:
+      Translation: [0, -6.5, 0.300000012]
+      Rotation: [0, 0, 0]
+      Scale: [12.3000002, 1, 1]
+    Rigidbody2DComponent:
+      BodyType: Static
+      FixedRotation: false
+    BoxCollider2DComponent:
+      Offset: [0, 0]
+      Size: [0.5, 0.5]
+      Density: 1
+      Friction: 0.5
+      Restitution: 0
+      RestitutionThreshold: 0.5
+  - Entity: 10347358755084202890
+    TagComponent:
+      Tag: deco
+    TransformComponent:
+      Translation: [0, 0, 0.100000001]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    TilemapComponent:
+      CellSize: 1
+      Atlas: assets\textures\Exterior_Tileset.png
+      TileWidth: 16
+      TileHeight: 16
+      Tiles:
+        - [1, 1, 81]
+        - [2, -2, 131]
+        - [-3, 1, 56]
+        - [0, -4, 127]
+        - [1, -2, 130]
+        - [-2, 1, 56]
+        - [0, 1, 56]
+        - [0, -3, 102]
+        - [-1, -4, 126]
+        - [-1, -3, 101]
+        - [-3, -3, 155]
+        - [1, -3, 155]
+        - [2, -3, 156]
+        - [-2, -3, 156]
+        - [-3, -2, 130]
+        - [-5, 3, 47]
+        - [-2, -2, 131]
+        - [-5, 2, 72]
+        - [-4, 2, 73]
+        - [-4, 3, 48]
+  - Entity: 241403670778237971
+    TagComponent:
+      Tag: House2
+    TransformComponent:
+      Translation: [0, 0, 0.100000001]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    TilemapComponent:
+      CellSize: 1
+      Atlas: assets\textures\House_Tileset.png
+      TileWidth: 16
+      TileHeight: 16
+      Tiles:
+        - [-1, 3, 377]
+        - [0, 3, 182]
+        - [-2, 3, 182]
+        - [-1, 4, 69]
+  - Entity: 9774693651034036137
+    TagComponent:
+      Tag: House
+    TransformComponent:
+      Translation: [0, 0, 0.100000001]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    TilemapComponent:
+      CellSize: 1
+      Atlas: assets\textures\House_Tileset.png
+      TileWidth: 16
+      TileHeight: 16
+      Tiles:
+        - [-3, 3, 115]
+        - [1, 4, 121]
+        - [1, 3, 116]
+        - [-3, 4, 120]
+        - [-2, 3, 209]
+        - [0, 3, 209]
+        - [-2, 4, 129]
+        - [0, 4, 130]
+        - [-1, 4, 119]
+        - [-1, 3, 71]
+  - Entity: 17065281202210537760
+    TagComponent:
+      Tag: nature
+    TransformComponent:
+      Translation: [0, 0, 0.25]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    TilemapComponent:
+      CellSize: 1
+      Atlas: assets\textures\Nature_Tileset.png
+      TileWidth: 16
+      TileHeight: 16
+      Tiles:
+        - [-5, -3, 66]
+        - [1, -5, 162]
+        - [-4, -3, 67]
+        - [-5, -6, 151]
+        - [-5, -2, 45]
+        - [-4, -2, 46]
+        - [-6, -6, 150]
+        - [-5, -1, 24]
+        - [-3, 2, 32]
+        - [-4, -1, 25]
+        - [3, 0, 25]
+        - [3, -3, 33]
+        - [-2, -5, 161]
+        - [0, -5, 80]
+        - [-4, -4, 45]
+        - [-3, -4, 46]
+        - [-4, -5, 66]
+        - [-3, -5, 67]
+        - [1, 2, 32]
+  - Entity: 2064979110073359322
+    TagComponent:
+      Tag: Floor
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    TilemapComponent:
+      CellSize: 1
+      Atlas: assets\textures\Autotile_Grass_and_Dirt_Path_Tileset.png
+      TileWidth: 16
+      TileHeight: 16
+      Tiles:
+        - [-5, 2, 73]
+        - [-3, -1, 37]
+        - [-2, -1, 37]
+        - [-1, -2, 79]
+        - [-1, -1, 37]
+        - [-2, -2, 79]
+        - [0, -1, 37]
+        - [-5, 4, 73]
+        - [-1, 0, 73]
+        - [1, -1, 37]
+        - [-2, 0, 73]
+        - [-3, -2, 79]
+        - [-5, 3, 73]
+        - [0, -2, 79]
+        - [-1, 1, 77]
+        - [1, -2, 79]
+        - [-2, 1, 73]
+        - [-4, -1, 60]
+        - [-4, 0, 59]
+        - [3, -1, 58]
+        - [-4, 1, 38]
+        - [3, -2, 79]
+        - [-5, 1, 37]
+        - [-5, 0, 58]
+        - [-5, -1, 58]
+        - [4, 0, 59]
+        - [-3, 2, 73]
+        - [0, 4, 73]
+        - [-4, -2, 79]
+        - [-5, -2, 79]
+        - [4, 1, 59]
+        - [-3, 3, 73]
+        - [2, -2, 79]
+        - [4, 3, 59]
+        - [-3, 1, 73]
+        - [4, -2, 80]
+        - [2, 3, 57]
+        - [4, -1, 59]
+        - [2, 2, 57]
+        - [4, 2, 59]
+        - [2, -1, 61]
+        - [-3, 0, 73]
+        - [3, 0, 58]
+        - [3, 1, 58]
+        - [3, 2, 58]
+        - [2, 0, 57]
+        - [2, 1, 57]
+        - [2, 4, 57]
+        - [-1, 2, 56]
+        - [4, 4, 59]
+        - [0, 0, 73]
+        - [3, 3, 58]
+        - [3, 4, 58]
+        - [-2, 2, 73]
+        - [1, 0, 73]
+        - [0, 1, 73]
+        - [1, 1, 73]
+        - [-4, 2, 73]
+        - [1, 4, 73]
+        - [-4, 3, 73]
+        - [-2, 3, 73]
+        - [0, 2, 73]
+        - [1, 2, 73]
+        - [1, 3, 73]
+        - [0, 3, 73]
+        - [-1, 4, 73]
+        - [-2, 4, 73]
+        - [-3, 4, 73]
+        - [-4, 4, 73]
+        - [-1, 3, 73]
+        - [-5, -3, 73]
+        - [-4, -3, 73]
+        - [-3, -3, 73]
+        - [-2, -3, 73]
+        - [-1, -3, 73]
+        - [0, -3, 73]
+        - [1, -3, 73]
+        - [2, -3, 73]
+        - [3, -3, 73]
+        - [4, -3, 73]
+        - [-3, -4, 175]
+        - [-2, -4, 199]
+        - [-1, -4, 199]
+        - [0, -4, 199]
+        - [1, -4, 199]
+        - [-5, -4, 73]
+        - [-4, -4, 73]
+        - [5, 4, 73]
+        - [5, 3, 73]
+        - [5, 2, 73]
+        - [5, 1, 73]
+        - [5, 0, 73]
+        - [5, -1, 73]
+        - [5, -2, 73]
+        - [5, -3, 73]
+        - [5, -4, 73]
+        - [5, -5, 73]
+        - [4, -4, 73]
+        - [3, -4, 174]
+        - [2, -4, 199]
+        - [3, -5, 156]
+        - [-3, -5, 180]
+        - [-3, -6, 180]
+        - [3, -6, 156]
+        - [-2, -5, 34]
+        - [-2, -6, 34]
+        - [-1, -6, 34]
+        - [0, -6, 34]
+        - [1, -6, 34]
+        - [2, -6, 34]
+        - [2, -5, 34]
+        - [1, -5, 34]
+        - [0, -5, 34]
+        - [-1, -5, 34]
+        - [-5, -5, 73]
+        - [-5, -6, 73]
+        - [-4, -6, 73]
+        - [-4, -5, 73]
+        - [4, -5, 73]
+        - [4, -6, 73]
+        - [5, -6, 73]
+  - Entity: 7936810477032751286
+    TagComponent:
+      Tag: borderRight
+    TransformComponent:
+      Translation: [6.5, -2.5999999, 0.300000012]
+      Rotation: [0, 0, 0]
+      Scale: [1, 6.69999981, 1]
+    Rigidbody2DComponent:
+      BodyType: Static
+      FixedRotation: false
+    BoxCollider2DComponent:
+      Offset: [0, 0]
+      Size: [0.5, 0.5]
+      Density: 1
+      Friction: 0.5
+      Restitution: 0
+      RestitutionThreshold: 0.5
+  - Entity: 10720097705435229545
+    TagComponent:
+      Tag: borderLeft
+    TransformComponent:
+      Translation: [-5.5, -2.79999995, 0.300000012]
+      Rotation: [0, 0, 0]
+      Scale: [1, 6.19999981, 1]
+    Rigidbody2DComponent:
+      BodyType: Static
+      FixedRotation: false
+    BoxCollider2DComponent:
+      Offset: [0, 0]
+      Size: [0.5, 0.5]
+      Density: 1
+      Friction: 0.5
+      Restitution: 0
+      RestitutionThreshold: 0.5
+  - Entity: 3012754981242640879
+    TagComponent:
+      Tag: Player
+    TransformComponent:
+      Translation: [-1.62021935, 0.63500011, 0.200000003]
+      Rotation: [0, 0, 0]
+      Scale: [3, 3, 1]
+    ScriptComponent:
+      ClassName: Sandbox.Player
+      ScriptFields:
+        - Name: Speed
+          Type: Float
+          Data: 3
+    SpriteAnimationComponent:
+      Atlas: assets\textures\Bunny_Run.png
+      TileWidth: 48
+      TileHeight: 48
+      Row: 3
+      FrameCount: 8
+      Frame: 0
+      FrameTime: 0.150000006
+      Timer: 0
+      Playing: false
+    Rigidbody2DComponent:
+      BodyType: Dynamic
+      FixedRotation: true
+    BoxCollider2DComponent:
+      Offset: [0, 0]
+      Size: [0.100000001, 0.150000006]
+      Density: 1
+      Friction: 0.5
+      Restitution: 0
+      RestitutionThreshold: 0.5
+  - Entity: 17134895926176672994
+    TagComponent:
+      Tag: collider
+    TransformComponent:
+      Translation: [1, 1.5, 0]
+      Rotation: [0, 0, 0]
+      Scale: [2, 0.699999988, 1]
+    Rigidbody2DComponent:
+      BodyType: Static
+      FixedRotation: false
+    BoxCollider2DComponent:
+      Offset: [0, 0]
+      Size: [0.5, 0.5]
+      Density: 1
+      Friction: 0.5
+      Restitution: 0
+      RestitutionThreshold: 0.5

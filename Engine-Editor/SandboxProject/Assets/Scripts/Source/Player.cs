@@ -7,6 +7,7 @@ namespace Sandbox
     {
         private TransformComponent m_Transform;
         private Rigidbody2DComponent m_Rigidbody;
+        private SpriteAnimationComponent m_SpriteAnimation;
 
         public float Speed;
         public float Time = 0.0f;
@@ -17,6 +18,7 @@ namespace Sandbox
 
             m_Transform = GetComponent<TransformComponent>();
             m_Rigidbody = GetComponent<Rigidbody2DComponent>();
+            m_SpriteAnimation = GetComponent<SpriteAnimationComponent>();
         }
 
         void OnUpdate(float ts)
@@ -35,6 +37,15 @@ namespace Sandbox
             else if (Input.IsKeyDown(KeyCode.D))
                 velocity.X = 1.0f;
 
+            bool moving = velocity.X != 0.0f || velocity.Y != 0.0f;
+            m_SpriteAnimation.Playing = moving;
+
+
+            if (velocity.X < 0.0f) m_SpriteAnimation.Row = 2; // left
+            else if (velocity.X > 0.0f) m_SpriteAnimation.Row = 1; // right
+            else if (velocity.Y < 0.0f) m_SpriteAnimation.Row = 3; // down
+            else if (velocity.Y > 0.0f) m_SpriteAnimation.Row = 0; // up
+
             Entity cameraEntity = FindEntityByName("Camera");
             if (cameraEntity != null)
             {
@@ -46,9 +57,11 @@ namespace Sandbox
                     camera.DistanceFromPlayer -= speed * 2.0f * ts;
             }
 
-            velocity *= speed * ts;
+            m_Rigidbody.LinearVelocity = velocity.XY * Speed;
 
-            m_Rigidbody.ApplyLinearImpulse(velocity.XY, true);
+            //velocity *= speed * ts;
+
+            //m_Rigidbody.ApplyLinearImpulse(velocity.XY, true);
         }
     }
 }

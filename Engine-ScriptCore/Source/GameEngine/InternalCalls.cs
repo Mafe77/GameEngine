@@ -22,11 +22,18 @@ namespace GameEngine
         internal extern static void TransformComponent_SetTranslation(ulong entityID, ref Vector3 translation);
 
         [MethodImplAttribute(MethodImplOptions.InternalCall)]
+        internal extern static void Rigidbody2DComponent_ApplyForce(ulong entityID, 
+            ref Vector2 force, ref Vector2 point, bool wake);
+
+        [MethodImplAttribute(MethodImplOptions.InternalCall)]
         internal extern static void Rigidbody2DComponent_ApplyLinearImpulse(ulong entityID, 
             ref Vector2 impulse, ref Vector2 point, bool wake);
 
         [MethodImplAttribute(MethodImplOptions.InternalCall)]
         internal extern static void Rigidbody2DComponent_GetLinearVelocity(ulong entityID, out Vector2 linearVelocity);
+
+        [MethodImplAttribute(MethodImplOptions.InternalCall)]
+        internal extern static void Rigidbody2DComponent_SetLinearVelocity(ulong entityID, ref Vector2 linearVelocity);
 
         [MethodImplAttribute(MethodImplOptions.InternalCall)]
         internal extern static Rigidbody2DComponent.BodyType Rigidbody2DComponent_GetType(ulong entityID);
@@ -37,6 +44,18 @@ namespace GameEngine
         [MethodImplAttribute(MethodImplOptions.InternalCall)]
         internal extern static void Rigidbody2DComponent_ApplyLinearImpulseToCenter(ulong entityID,
             ref Vector2 impulse, bool wake);
+
+        [MethodImplAttribute(MethodImplOptions.InternalCall)]
+        internal extern static void SpriteAnimationComponent_GetRow(ulong entityID, out int row);
+
+        [MethodImplAttribute(MethodImplOptions.InternalCall)]
+        internal extern static void SpriteAnimationComponent_SetRow(ulong entityID, ref int row);
+
+        [MethodImplAttribute(MethodImplOptions.InternalCall)]
+        internal extern static void SpriteAnimationComponent_GetPlaying(ulong entityID, out bool playing);
+
+        [MethodImplAttribute(MethodImplOptions.InternalCall)]
+        internal extern static void SpriteAnimationComponent_SetPlaying(ulong entityID, ref bool playing);
 
         [MethodImplAttribute(MethodImplOptions.InternalCall)]
         internal extern static bool Input_IsKeyDown(KeyCode keycode);

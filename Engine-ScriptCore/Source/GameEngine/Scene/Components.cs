@@ -34,12 +34,22 @@ namespace GameEngine
                 InternalCalls.Rigidbody2DComponent_GetLinearVelocity(Entity.ID, out Vector2 velocity);
                 return velocity;
             }
+
+            set
+            {
+                InternalCalls.Rigidbody2DComponent_SetLinearVelocity(Entity.ID, ref value);
+            }
         }
 
         public BodyType Type
         {
             get => InternalCalls.Rigidbody2DComponent_GetType(Entity.ID);
             set => InternalCalls.Rigidbody2DComponent_SetType(Entity.ID, value);
+        }
+
+        public void ApplyForce(Vector2 force, Vector2 worldPosition, bool wake)
+        {
+            InternalCalls.Rigidbody2DComponent_ApplyForce(Entity.ID, ref force, ref worldPosition, wake);
         }
 
         public void ApplyLinearImpulse(Vector2 impulse, Vector2 worldPosition, bool wake)
@@ -52,4 +62,34 @@ namespace GameEngine
             InternalCalls.Rigidbody2DComponent_ApplyLinearImpulseToCenter(Entity.ID, ref impulse, wake);
         }
     }
+
+    public class SpriteAnimationComponent : Component 
+    {
+        public int Row
+        {
+            get
+            {
+                InternalCalls.SpriteAnimationComponent_GetRow(Entity.ID, out int Row);
+                return Row;
+            }
+            set
+            {
+                InternalCalls.SpriteAnimationComponent_SetRow(Entity.ID, ref value);
+            }
+        }
+
+        public bool Playing
+        {
+            get
+            {
+                InternalCalls.SpriteAnimationComponent_GetPlaying(Entity.ID, out bool playing);
+                return playing;
+            }
+            set
+            {
+                InternalCalls.SpriteAnimationComponent_SetPlaying(Entity.ID, ref value);
+            }
+        }
+    }
+
 }

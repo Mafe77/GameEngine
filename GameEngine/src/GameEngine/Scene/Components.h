@@ -65,10 +65,12 @@ namespace GameEngine
 			float w = (float)Atlas->GetWidth(), h = (float)Atlas->GetHeight();
 			int col = id % Columns(), row = id / Columns();
 
-			float u0 = (col * TileWidth + 0.5f) / w;
-			float u1 = ((col + 1) * TileWidth - 0.5f) / w;
-			float v0 = 1.0f - ((row + 1) * TileHeight - 0.5f) / h;
-			float v1 = 1.0f - (row * TileHeight + 0.5f) / h;
+			const float inset = 0.01f;
+
+			float u0 = (col * TileWidth + inset) / w;
+			float u1 = ((col + 1) * TileWidth - inset) / w;
+			float v0 = 1.0f - ((row + 1) * TileHeight - inset) / h;
+			float v1 = 1.0f - (row * TileHeight + inset) / h;
 
 			uv[0] = { u0, v0 }; uv[1] = { u1, v0 };
 			uv[2] = { u1, v1 }; uv[3] = { u0, v1 };
@@ -85,6 +87,21 @@ namespace GameEngine
 
 		TilemapComponent() = default;
 		TilemapComponent(const TilemapComponent&) = default;
+	};
+
+	struct SpriteAnimationComponent
+	{
+		Ref<Tileset> Sheet;
+		int Row = 0;
+		int FrameCount = 8;
+		float FrameTime = 0.15f;
+		bool Playing = false;
+
+		int Frame = 0;
+		float Timer = 0.0f;
+
+		SpriteAnimationComponent() = default;
+		SpriteAnimationComponent(const SpriteAnimationComponent&) = default;
 	};
 
 	struct SpriteRendererComponent
@@ -198,7 +215,7 @@ namespace GameEngine
 	};
 
 	using AllComponents =
-		ComponentGroup<TransformComponent, TilemapComponent, SpriteRendererComponent, CircleRendererComponent,
-		CameraComponent, ScriptComponent, NativeScriptComponent, Rigidbody2DComponent,
+		ComponentGroup<TransformComponent, TilemapComponent, SpriteAnimationComponent, SpriteRendererComponent, 
+		CircleRendererComponent, CameraComponent, ScriptComponent, NativeScriptComponent, Rigidbody2DComponent,
 		BoxCollider2DComponent, CircleCollider2DComponent>;
 }

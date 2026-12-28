@@ -242,6 +242,7 @@ namespace GameEngine {
 			DisplayAddComponentEntry<CameraComponent>("Camera");
 			DisplayAddComponentEntry<ScriptComponent>("Script");
 			DisplayAddComponentEntry<TilemapComponent>("Tilemap");
+			DisplayAddComponentEntry<SpriteAnimationComponent>("Sprite Animation");
 			DisplayAddComponentEntry<SpriteRendererComponent>("Sprite Renderer");
 			DisplayAddComponentEntry<CircleRendererComponent>("Circle Renderer");
 			DisplayAddComponentEntry<Rigidbody2DComponent>("Rigidbody 2D");
@@ -424,6 +425,35 @@ namespace GameEngine {
 			ImGui::DragFloat("Tiling Factor", &component.TilingFactor, 0.1f, 0.0f, 100.0f);
 		});
 
+		DrawComponent<SpriteAnimationComponent>("Sprite Animation", entity, [](auto& component)
+			{
+				
+				ImGui::Button("Sprite Sheet", ImVec2(100.0f, 0.0f));
+				if (ImGui::BeginDragDropTarget())
+				{
+					if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM"))
+					{
+						const wchar_t* path = (const wchar_t*)payload->Data;
+						std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
+						Ref<Texture2D> texture = Texture2D::Create(texturePath.string());
+						if (texture->IsLoaded())
+						{
+							component.Sheet = CreateRef<Tileset>();
+							component.Sheet->Atlas = texture;
+							component.Sheet->TileWidth = 48;
+							component.Sheet->TileHeight = 48;
+						}
+					}
+					ImGui::EndDragDropTarget();
+				}
+
+				ImGui::DragInt("Row", &component.Row, 0.1f, 0, 3);
+				ImGui::DragInt("Frame Count", &component.FrameCount, 0.1f, 1, 8);
+				ImGui::DragFloat("Frame Time", &component.FrameTime, 0.01f, 0.01f, 1.0f);
+				ImGui::Checkbox("Playing", &component.Playing);
+				
+			});
+
 		DrawComponent<TilemapComponent>("Tilemap", entity, [](auto& component)
 			{
 				ImGui::DragFloat("Cell Size", &component.CellSize, 0.05f, 0.01f, 100.0f);
@@ -469,11 +499,11 @@ namespace GameEngine {
 
 		DrawComponent<Rigidbody2DComponent>("Rigidbody 2D", entity, [](auto& component)
 		{
-				const char* bodyTypeString[] = { "Static", "Dynamic", "Kinematic" };
+				const char* bodyTypeString[] = { "Static", "Dynamic", "Kinematic"};
 				const char* currentBodyTypeString = bodyTypeString[(int)component.Type];
 				if (ImGui::BeginCombo("Body Type", currentBodyTypeString))
 				{
-					for (int i = 0; i < 2; i++)
+					for (int i = 0; i < 3; i++)
 					{
 						bool isSelected = currentBodyTypeString == bodyTypeString[i];
 						if (ImGui::Selectable(bodyTypeString[i], isSelected))

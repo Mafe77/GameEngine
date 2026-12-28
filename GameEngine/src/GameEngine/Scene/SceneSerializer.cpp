@@ -311,6 +311,32 @@ namespace GameEngine
 			out << YAML::EndMap; // tilemap comp
 		}
 
+		if (entity.HasComponent<SpriteAnimationComponent>())
+		{
+			out << YAML::Key << "SpriteAnimationComponent";
+			out << YAML::BeginMap; // spriteanim comp
+
+			auto& spriteAnimComponent = entity.GetComponent<SpriteAnimationComponent>();
+
+			if (spriteAnimComponent.Sheet)
+			{
+				out << YAML::Key << "Atlas" << YAML::Value << spriteAnimComponent.Sheet->Atlas->GetPath();
+				out << YAML::Key << "TileWidth" << YAML::Value << spriteAnimComponent.Sheet->TileWidth;
+				out << YAML::Key << "TileHeight" << YAML::Value << spriteAnimComponent.Sheet->TileHeight;
+			}
+
+			out << YAML::Key << "Row" << YAML::Value << spriteAnimComponent.Row;
+			out << YAML::Key << "FrameCount" << YAML::Value << spriteAnimComponent.FrameCount;
+			out << YAML::Key << "Frame" << YAML::Value << spriteAnimComponent.Frame;
+
+			out << YAML::Key << "FrameTime" << YAML::Value << spriteAnimComponent.FrameTime;
+			out << YAML::Key << "Timer" << YAML::Value << spriteAnimComponent.Timer;
+
+			out << YAML::Key << "Playing" << YAML::Value << spriteAnimComponent.Playing;			
+
+			out << YAML::EndMap; // spriteanim comp
+		}
+
 		if (entity.HasComponent<SpriteRendererComponent>())
 		{
 			out << YAML::Key << "SpriteRendererComponent";
@@ -565,6 +591,36 @@ namespace GameEngine
 						uint64_t key = TilemapComponent::Key(tile[0].as<int>(), tile[1].as<int>());
 						tlc.Tiles[key] = tile[2].as<int>();
 					}
+				}
+
+
+				auto spriteAnimComponent = entity["SpriteAnimationComponent"];
+				if (spriteAnimComponent)
+				{
+					auto& sac = deserializedEntity.AddComponent<SpriteAnimationComponent>();
+
+					if (spriteAnimComponent["Atlas"])
+					{
+						Ref<Texture2D> atlas = Texture2D::Create(spriteAnimComponent["Atlas"].as<std::string>());
+						if (atlas->IsLoaded())
+						{
+							sac.Sheet = CreateRef<Tileset>();
+							sac.Sheet->Atlas = atlas;
+							sac.Sheet->TileWidth = spriteAnimComponent["TileWidth"].as<uint32_t>();
+							sac.Sheet->TileHeight = spriteAnimComponent["TileHeight"].as<uint32_t>();
+						}
+						else
+							GE_WARN("Could not load sprite sheet");
+					}
+
+					sac.Row = spriteAnimComponent["Row"].as<int>();
+					sac.FrameCount = spriteAnimComponent["FrameCount"].as<int>();
+					sac.Frame = spriteAnimComponent["Frame"].as<int>();
+
+					sac.FrameTime = spriteAnimComponent["FrameTime"].as<float>();
+					sac.Timer = spriteAnimComponent["Timer"].as<float>();
+
+					sac.Playing  = spriteAnimComponent["Playing"].as<bool>();
 				}
 
 				auto spriteComponent = entity["SpriteRendererComponent"];

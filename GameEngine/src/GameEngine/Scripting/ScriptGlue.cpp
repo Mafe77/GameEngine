@@ -101,6 +101,18 @@ namespace GameEngine
 		entity.GetComponent<TransformComponent>().Translation = *translation;
 	}
 
+	static void Rigidbody2DComponent_ApplyForce(UUID entityID, glm::vec2* force, glm::vec2* point, bool wake)
+	{
+		Scene* scene = ScriptEngine::GetSceneContext();
+		GE_CORE_ASSERT(scene);
+		Entity entity = scene->GetEntityByUUID(entityID);
+		GE_CORE_ASSERT(entity);
+
+		auto& rb2d = entity.GetComponent<Rigidbody2DComponent>();
+		b2Body* body = (b2Body*)rb2d.RuntimeBody;
+		body->ApplyForce(b2Vec2(force->x, force->y), b2Vec2(point->x, point->y), wake);
+	}
+
 	static void Rigidbody2DComponent_ApplyLinearImpulse(UUID entityID, glm::vec2* impulse, glm::vec2* point, bool wake)
 	{
 		Scene* scene = ScriptEngine::GetSceneContext();
@@ -138,6 +150,18 @@ namespace GameEngine
 		*outLinearVelocity = glm::vec2(linearVelocity.x, linearVelocity.y);
 	}
 
+	static void Rigidbody2DComponent_SetLinearVelocity(UUID entityID, glm::vec2* linearVelocity)
+	{
+		Scene* scene = ScriptEngine::GetSceneContext();
+		GE_CORE_ASSERT(scene);
+		Entity entity = scene->GetEntityByUUID(entityID);
+		GE_CORE_ASSERT(entity);
+
+		auto& rb2d = entity.GetComponent<Rigidbody2DComponent>();
+		b2Body* body = (b2Body*)rb2d.RuntimeBody;
+		body->SetLinearVelocity(b2Vec2(linearVelocity->x, linearVelocity->y));
+	}
+
 	static Rigidbody2DComponent::BodyType Rigidbody2DComponent_GetType(UUID entityID)
 	{
 		Scene* scene = ScriptEngine::GetSceneContext();
@@ -160,6 +184,46 @@ namespace GameEngine
 		auto& rb2d = entity.GetComponent<Rigidbody2DComponent>();
 		b2Body* body = (b2Body*)rb2d.RuntimeBody;
 		body->SetType(Utils::Rigidbody2DTypeToBox2DBody(bodyType));
+	}
+
+	static void SpriteAnimationComponent_GetRow(UUID entityID, int* outRow)
+	{
+		Scene* scene = ScriptEngine::GetSceneContext();
+		GE_CORE_ASSERT(scene);
+		Entity entity = scene->GetEntityByUUID(entityID);
+		GE_CORE_ASSERT(entity);
+
+		*outRow = entity.GetComponent<SpriteAnimationComponent>().Row;
+	}
+
+	static void SpriteAnimationComponent_SetRow(UUID entityID, int* row)
+	{
+		Scene* scene = ScriptEngine::GetSceneContext();
+		GE_CORE_ASSERT(scene);
+		Entity entity = scene->GetEntityByUUID(entityID);
+		GE_CORE_ASSERT(entity);
+
+		entity.GetComponent<SpriteAnimationComponent>().Row = *row;
+	}
+
+	static void SpriteAnimationComponent_GetPlaying(UUID entityID, bool* outPlaying)
+	{
+		Scene* scene = ScriptEngine::GetSceneContext();
+		GE_CORE_ASSERT(scene);
+		Entity entity = scene->GetEntityByUUID(entityID);
+		GE_CORE_ASSERT(entity);
+
+		*outPlaying = entity.GetComponent<SpriteAnimationComponent>().Playing;
+	}
+
+	static void SpriteAnimationComponent_SetPlaying(UUID entityID, bool* playing)
+	{
+		Scene* scene = ScriptEngine::GetSceneContext();
+		GE_CORE_ASSERT(scene);
+		Entity entity = scene->GetEntityByUUID(entityID);
+		GE_CORE_ASSERT(entity);
+
+		entity.GetComponent<SpriteAnimationComponent>().Playing = *playing;
 	}
 
 
@@ -215,11 +279,18 @@ namespace GameEngine
 		GE_ADD_INTERNAL_CALL(TransformComponent_GetTranslation);
 		GE_ADD_INTERNAL_CALL(TransformComponent_SetTranslation);
 
+		GE_ADD_INTERNAL_CALL(Rigidbody2DComponent_ApplyForce);
 		GE_ADD_INTERNAL_CALL(Rigidbody2DComponent_ApplyLinearImpulse);
 		GE_ADD_INTERNAL_CALL(Rigidbody2DComponent_ApplyLinearImpulseToCenter);
 		GE_ADD_INTERNAL_CALL(Rigidbody2DComponent_GetLinearVelocity);
+		GE_ADD_INTERNAL_CALL(Rigidbody2DComponent_SetLinearVelocity);
 		GE_ADD_INTERNAL_CALL(Rigidbody2DComponent_GetType);
 		GE_ADD_INTERNAL_CALL(Rigidbody2DComponent_SetType);
+
+		GE_ADD_INTERNAL_CALL(SpriteAnimationComponent_GetRow);
+		GE_ADD_INTERNAL_CALL(SpriteAnimationComponent_SetRow);
+		GE_ADD_INTERNAL_CALL(SpriteAnimationComponent_GetPlaying);
+		GE_ADD_INTERNAL_CALL(SpriteAnimationComponent_SetPlaying);
 
 		GE_ADD_INTERNAL_CALL(Input_IsKeyDown);
 	}
